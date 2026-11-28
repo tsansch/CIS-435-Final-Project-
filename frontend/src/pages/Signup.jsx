@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { supabase } from "../supabaseClient";
 
 function Signup() {
 
@@ -8,8 +9,13 @@ function Signup() {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
 
+    // Submission state
+    const [submitting, setSubmitting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
+    const [successMessage, setSuccessMessage] = useState("");
+
     // Handle form submission
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
         const form = event.currentTarget;
@@ -30,6 +36,37 @@ function Signup() {
             return;
         }
         form.classList.add("was-validated");
+
+        setErrorMessage("");
+        setSuccessMessage("");
+        setSubmitting(true);
+
+        // Create the account. The username is stored in the user's metadata,
+        // and a database trigger copies it into the profiles table.
+        const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+                data: { username: username.trim() },
+            },
+        });
+
+        setSubmitting(false);
+
+        if (error) {
+            console.error("Signup error:", error.message);
+            setErrorMessage(error.message);
+            return;
+        }
+
+        if (data.session) {
+            // Email confirmation is off: the user is logged in right away
+            window.location.href = "/";
+        } else {
+            setSuccessMessage(
+                "Account created! Check your email to confirm your account, then log in."
+            );
+        }
     }
 
     return (
@@ -161,8 +198,23 @@ function Signup() {
                     </div>
                 </div>
 
-                <button type="submit" className="btn btn-primary btn-lg w-100">
-                    Sign Up
+                {errorMessage && (
+                    <div className="alert alert-danger" role="alert">
+                        {errorMessage}
+                    </div>
+                )}
+                {successMessage && (
+                    <div className="alert alert-success" role="alert">
+                        {successMessage}
+                    </div>
+                )}
+
+                <button
+                    type="submit"
+                    className="btn btn-primary btn-lg w-100"
+                    disabled={submitting}
+                >
+                    {submitting ? "Creating account..." : "Sign Up"}
                 </button>
 
             </form>
