@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { supabase } from "../supabaseClient";
 
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 function Signup() {
 
     // Store the registration form values
@@ -8,17 +12,18 @@ function Signup() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-
-    // Submission state
-    const [submitting, setSubmitting] = useState(false);
-    const [errorMessage, setErrorMessage] = useState("");
+    const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
 
     // Handle form submission
     async function handleSubmit(event) {
         event.preventDefault();
 
         const form = event.currentTarget;
+        
+        setSuccessMessage("");
+        setErrorMessage("");
 
         // Check whether passwords match
         if (password !== confirmPassword) {
@@ -37,36 +42,31 @@ function Signup() {
         }
         form.classList.add("was-validated");
 
-        setErrorMessage("");
-        setSuccessMessage("");
-        setSubmitting(true);
+        // Start signup process
+        setLoading(true);
 
-        // Create the account. The username is stored in the user's metadata,
-        // and a database trigger copies it into the profiles table.
-        const { data, error } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-                data: { username: username.trim() },
-            },
-        });
+        const [result] = await Promise.all([
+            supabase.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: {
+                        username: username
+                    }
+                }
+            }),
+            delay(2000)
+        ]);
 
-        setSubmitting(false);
+        const { data, error } = result;
 
         if (error) {
-            console.error("Signup error:", error.message);
             setErrorMessage(error.message);
-            return;
+        } else {
+            setSuccessMessage("Registration successful!");
         }
 
-        if (data.session) {
-            // Email confirmation is off: the user is logged in right away
-            window.location.href = "/";
-        } else {
-            setSuccessMessage(
-                "Account created! Check your email to confirm your account, then log in."
-            );
-        }
+        setLoading(false);
     }
 
     return (
@@ -87,7 +87,7 @@ function Signup() {
                     <div className="col-md">
                         <div className="mb-4">
                             <label htmlFor="username" className="form-label">
-                                Username
+                                Username <span style={{ color: "red" }}>*</span>
                             </label>
                             <input
                                 type="text"
@@ -107,7 +107,7 @@ function Signup() {
                     <div className="col-md">  
                         <div className="mb-4">
                             <label htmlFor="email" className="form-label">
-                                Email
+                                Email <span style={{ color: "red" }}>*</span>
                             </label>
                             <input
                                 type="email"
@@ -130,7 +130,7 @@ function Signup() {
                     <div className="col-md"> 
                         <div className="mb-4">
                             <label htmlFor="password" className="form-label">
-                                Password
+                                Password <span style={{ color: "red" }}>*</span>
                             </label>
                             <input
                                 type="password"
@@ -154,7 +154,7 @@ function Signup() {
                     <div className="col-md"> 
                         <div className="mb-4">
                             <label htmlFor="confirmPassword" className="form-label">
-                                Confirm Password
+                                Confirm Password <span style={{ color: "red" }}>*</span>
                             </label>
                             <input
                                 type="password"
@@ -189,7 +189,7 @@ function Signup() {
                                 }}
                             />
                             <label className="form-check-label ms-2" htmlFor="term">
-                                Agree to terms and conditions
+                                Agree to terms and conditions <span style={{ color: "red" }}>*</span>
                             </label>
                             <div className="invalid-feedback">
                                 Please agree to the terms and conditions to complete the signup.
@@ -198,25 +198,47 @@ function Signup() {
                     </div>
                 </div>
 
-                {errorMessage && (
-                    <div className="alert alert-danger" role="alert">
-                        {errorMessage}
-                    </div>
-                )}
-                {successMessage && (
-                    <div className="alert alert-success" role="alert">
-                        {successMessage}
-                    </div>
-                )}
-
-                <button
-                    type="submit"
-                    className="btn btn-primary btn-lg w-100"
-                    disabled={submitting}
-                >
-                    {submitting ? "Creating account..." : "Sign Up"}
+                <button type="submit" className="btn btn-primary btn-lg w-100" disabled={loading}>
+                    {loading ? (
+                        <>
+                            <span
+                                className="spinner-border spinner-border-sm me-2"
+                                role="status"
+                                aria-hidden="true"
+                            ></span>
+                            Creating account...
+                        </>
+                    ) : (
+                        "Sign Up"
+                    )}
                 </button>
+                {/* Toast Notification */}
+                {(successMessage || errorMessage) && (
+                    <div className="toast-container position-fixed top-0 end-0 p-3">
+                        <div
+                            className={`toast show text-bg-${errorMessage ? "danger" : "success"} border-0`}
+                            role="alert"
+                            aria-live="assertive"
+                            aria-atomic="true"
+                        >
+                            <div className="d-flex">
+                                <div className="toast-body">
+                                    {errorMessage || successMessage}
+                                </div>
 
+                                <button
+                                    type="button"
+                                    className="btn-close btn-close-white me-2 m-auto"
+                                    aria-label="Close"
+                                    onClick={() => {
+                                        setSuccessMessage("");
+                                        setErrorMessage("");
+                                    }}
+                                ></button>
+                            </div>
+                        </div>
+                    </div>
+                )}            
             </form>
         </div>
     </div>
