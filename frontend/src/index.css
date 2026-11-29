@@ -1,96 +1,204 @@
+/* Variables */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --black: #000000;
+  --navy: #1f3a93;
+  --navy-light: #3a5bc7;
+  --bg: #ffffff;
+  --card-bg: #f5f5f5;
+  --text: #000000;
+  --muted: #555555;
+  --light-text: #cccccc;
+  --border: #d9d9d9;
+  --spacing: 16px;
 }
+
+
+* {
+  box-sizing: border-box;
+}
+
 
 body {
   margin: 0;
 }
 
-#root {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  text-align: center;
+
+/* Page layout: header, main */
+.home {
+  display: grid;
+  grid-template-rows: auto 1fr;
   min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+
+/* Header */
+.site-header {
+  background-color: var(--black);
+  color: white;
+  padding: 24px var(--spacing);
+}
+
+
+.header-inner {
+  max-width: 800px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  border: none;
+  gap: var(--spacing);
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
+.logo {
+  font-size: 1.75rem;
+  font-weight: bold;
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+
+.tagline {
+  margin: 0;
+  color: var(--light-text);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+
+/* Nav bar */
+.header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
+
+.welcome {
+  margin-right: 8px;
+}
+
+
+.btn-header {
+  padding: 8px 14px;
+  font-size: 1em;
+  color: white;
+  background-color: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+
+.btn-header:hover {
+  border-bottom-color: var(--navy-light);
+}
+
+
+.btn-signup {
+  font-weight: bold;
+  background-color: var(--navy);
+  border-bottom: none;
+}
+
+
+.btn-signup:hover {
+  background-color: var(--navy-light);
+}
+
+
+/* Main content */
+.home-main {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px var(--spacing);
+  display: grid;
+  gap: 32px;
+  align-content: start;
+}
+
+
+.section-title {
+  font-size: 1.75rem;
+  font-weight: bold;
+  margin: 0 0 var(--spacing);
+}
+
+
+/* Posts */
+.post-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--spacing);
+}
+
+
+.post-card {
+  background-color: var(--card-bg);
+  border-top: 4px solid var(--border);
+  padding: 20px;
+}
+
+
+.post-card:hover {
+  border-top-color: var(--navy);
+}
+
+
+.post-card h3 {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin: 0 0 8px;
+}
+
+
+.post-body {
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+}
+
+
+.post-meta {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+
+.muted {
+  color: var(--muted);
+}
+
+
+/* Messages */
+.message {
+  margin: 0;
+  padding: 32px var(--spacing);
+  text-align: center;
+  color: var(--muted);
+  border: 2px dashed var(--border);
+}
+
+
+/* Signup page */
 .was-validated #password:invalid ~ .form-text {
-    display: none;
+  display: none;
+}
+
+
+/* Medium screens and up: 640px */
+@media (min-width: 640px) {
+
+  .header-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo {
+    font-size: 2rem;
+  }
+
 }

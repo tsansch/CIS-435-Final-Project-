@@ -1,138 +1,92 @@
-import { useEffect, useState } from "react";
-import { supabase } from "./supabaseClient";
-import Signup from "./pages/Signup";
-import Login from "./pages/Login";
-import CreatePost from "./components/CreatePost";
+import { useEffect, useState } from 'react'
+import { supabase } from './supabaseClient.js'
+import Signup from './pages/Signup.jsx'
+import Login from './pages/Login.jsx'
+import Header from './components/Header.jsx'
+import CreatePost from './components/CreatePost.jsx'
+import PostList from './components/PostList.jsx'
 
 function App() {
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState(null);
+  const [posts, setPosts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState(null)
+  const [currentPath, setCurrentPath] = useState(window.location.pathname)
 
-  // Track the logged-in user
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-    });
+      setUser(data.session ? data.session.user : null)
+    })
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
+    const listener = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session ? session.user : null)
+    })
 
-    return () => listener.subscription.unsubscribe();
-  }, []);
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
-  
-  function navigate(path) {
-  window.history.pushState({}, "", path);
-  setCurrentPath(path);
-}
-
-useEffect(() => {
-  function handlePopState() {
-    setCurrentPath(window.location.pathname);
-  }
-
-  window.addEventListener("popstate", handlePopState);
-
-  return () => {
-    window.removeEventListener("popstate", handlePopState);
-  };
-}, []);
-  
-  async function fetchPosts() {
-    const { data, error } = await supabase
-      .from("posts")
-      .select(`
-        id,
-        title,
-        content,
-        created_at,
-        profiles(username)
-      `)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error("Error fetching posts:", error.message);
-    } else {
-      setPosts(data || []);
-    }
-
-    setLoading(false);
-  }
+    return () => listener.data.subscription.unsubscribe()
+  }, [])
 
   useEffect(() => {
-    fetchPosts();
-  }, []);
+    function handlePopState() {
+      setCurrentPath(window.location.pathname)
+    }
 
-  if (currentPath === "/signup") {
-    return <Signup />;
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  useEffect(() => {
+    fetchPosts()
+  }, [])
+
+  function navigate(path) {
+    window.history.pushState({}, '', path)
+    setCurrentPath(path)
   }
 
-  if (currentPath === "/login") {
-    return <Login onLogin={() => navigate("/")} />;
+  async function fetchPosts() {
+    const { data, error } = await supabase
+      .from('posts')
+      .select('id, title, content, created_at, user_id, profiles(username)')
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error('Error fetching posts:', error.message)
+    } else {
+      setPosts(data || [])
+    }
+
+    setLoading(false)
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut()
+  }
+
+  if (currentPath === '/signup') {
+    return <Signup />
+  }
+
+  if (currentPath === '/login') {
+    return <Login onLogin={() => navigate('/')} />
   }
 
   return (
-    <div style={{
-      maxWidth: "800px",
-      margin: "40px auto",
-      padding: "20px",
-      fontFamily: "Arial"
-    }}>
-      <h1>Forum Board</h1>
-      <p>Share your thoughts with the community.</p>
-      {user ? (
-        <button onClick={handleLogout}>
-          Log Out
-        </button>
-      ) : (
-        <>
-          <button onClick={() => navigate("/signup")}>
-            Sign Up
-          </button>{" "}
-          <button onClick={() => navigate("/login")}>
-            Log In
-          </button>
-        </>
-      )}
-      <hr />
+    <div className="home">
+      <Header user={user} onNavigate={navigate} onLogout={handleLogout} />
 
-      {user ? (
-        <CreatePost user={user} onPostCreated={fetchPosts} />
-      ) : (
-        <p>Sign up or log in to create a post.</p>
-      )}
+      <main className="home-main">
+        {user ? (
+          <CreatePost user={user} onPostCreated={fetchPosts} />
+        ) : (
+          <p className="message">Sign up or log in to create a post.</p>
+        )}
 
-      {loading ? (
-        <p>Loading posts...</p>
-      ) : posts.length === 0 ? (
-        <p>No posts yet. Be the first to create one!</p>
-      ) : (
-        posts.map((post) => (
-          <div
-            key={post.id}
-            style={{
-              border: "1px solid #ddd",
-              borderRadius: "8px",
-              padding: "20px",
-              marginBottom: "15px"
-            }}
-          >
-            <h2>{post.title}</h2>
-            <p>{post.content}</p>
-            <small>
-              Posted by {post.profiles?.username || "Unknown user"}
-            </small>
-          </div>
-        ))
-      )}
+        <section>
+          <h2 className="section-title">Recent Posts ({posts.length})</h2>
+          <PostList posts={posts} loading={loading} />
+        </section>
+      </main>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
