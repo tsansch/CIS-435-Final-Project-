@@ -122,7 +122,43 @@ body {
 .section-title {
   font-size: 1.75rem;
   font-weight: bold;
-  margin: 0 0 var(--spacing);
+  margin: 0;
+}
+
+
+/* Search and sort */
+.list-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+  margin-bottom: var(--spacing);
+}
+
+
+.list-controls {
+  display: flex;
+  gap: 8px;
+}
+
+
+.search,
+.sort-select {
+  padding: 8px 12px;
+  font-size: 1em;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  background-color: white;
+}
+
+
+.search {
+  flex: 1;
+}
+
+
+.search:focus,
+.sort-select:focus {
+  outline: 2px solid var(--navy);
 }
 
 
@@ -199,6 +235,17 @@ body {
 
   .logo {
     font-size: 2rem;
+  }
+
+  .list-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .search {
+    flex: none;
+    width: 240px;
   }
 
 }

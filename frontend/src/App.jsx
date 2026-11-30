@@ -5,12 +5,15 @@ import Login from './pages/Login.jsx'
 import Header from './components/Header.jsx'
 import CreatePost from './components/CreatePost.jsx'
 import PostList from './components/PostList.jsx'
+import SearchBar from './components/SearchBar.jsx'
 
 function App() {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [user, setUser] = useState(null)
   const [currentPath, setCurrentPath] = useState(window.location.pathname)
+  const [filterText, setFilterText] = useState('')
+  const [sortOrder, setSortOrder] = useState('newest')
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -61,6 +64,14 @@ function App() {
     await supabase.auth.signOut()
   }
 
+  const search = filterText.trim().toLowerCase()
+  const filteredPosts = posts.filter(
+    (post) =>
+      post.title.toLowerCase().includes(search) ||
+      post.content.toLowerCase().includes(search),
+  )
+  const shownPosts = sortOrder === 'oldest' ? [...filteredPosts].reverse() : filteredPosts
+
   if (currentPath === '/signup') {
     return <Signup onNavigate={navigate} />;
   }
@@ -81,8 +92,26 @@ function App() {
         )}
 
         <section>
-          <h2 className="section-title">Recent Posts ({posts.length})</h2>
-          <PostList posts={posts} loading={loading} />
+          <div className="list-header">
+            <h2 className="section-title">Recent Posts ({posts.length})</h2>
+            <div className="list-controls">
+              <SearchBar value={filterText} onChange={setFilterText} />
+              <select
+                className="sort-select"
+                value={sortOrder}
+                onChange={(event) => setSortOrder(event.target.value)}
+              >
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+              </select>
+            </div>
+          </div>
+          <PostList
+            posts={shownPosts}
+            totalCount={posts.length}
+            filterText={filterText}
+            loading={loading}
+          />
         </section>
       </main>
     </div>
