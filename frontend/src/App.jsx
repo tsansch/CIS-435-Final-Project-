@@ -62,7 +62,7 @@ function App() {
   }
 
   if (currentPath === '/signup') {
-    return <Signup />
+    return <Signup onNavigate={navigate} />;
   }
 
   if (currentPath === '/login') {
