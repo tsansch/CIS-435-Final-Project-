@@ -13,8 +13,12 @@ function Signup() {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [loading, setLoading] = useState(false);
+    // Store the success and error messages
     const [successMessage, setSuccessMessage] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
+    // Store the visibility state of the password fields
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     // Handle form submission
     async function handleSubmit(event) {
@@ -63,9 +67,15 @@ function Signup() {
         if (error) {
             setErrorMessage(error.message);
         } else {
-            setSuccessMessage("Registration successful!");
-        }
+            setSuccessMessage("Registration successful! Redirecting to login...");
 
+            // Give the user time to see the success message
+            await delay(2000);
+
+            // Redirect to login page
+            window.history.pushState({}, "", "/login");
+            window.dispatchEvent(new PopStateEvent("popstate"));
+        }
         setLoading(false);
     }
 
@@ -127,13 +137,15 @@ function Signup() {
 
                 <div className="row g-5 mb-3">
                 {/* Password */}
-                    <div className="col-md"> 
-                        <div className="mb-4">
-                            <label htmlFor="password" className="form-label">
-                                Password <span style={{ color: "red" }}>*</span>
-                            </label>
+                <div className="col-md">
+                    <div className="mb-4">
+                        <label htmlFor="password" className="form-label">
+                            Password <span style={{ color: "red" }}>*</span>
+                        </label>
+
+                        <div className="input-group">
                             <input
-                                type="password"
+                                type={showPassword ? "text" : "password"}
                                 className="form-control form-control-lg"
                                 id="password"
                                 placeholder="Enter your password"
@@ -142,22 +154,37 @@ function Signup() {
                                 minLength={8}
                                 required
                             />
-                            <div id="passwordHelpBlock" className="form-text">
-                                Must be at least 8 characters long.
-                            </div>
-                            <div className="invalid-feedback">
-                                Password must be at least 8 characters long.
-                            </div>
+
+                            <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                style={{ borderColor: "#dee2e6" }}
+                                onClick={() => setShowPassword(!showPassword)}
+                            >
+                                <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
+                            </button>
+                        </div>
+
+                        <div id="passwordHelpBlock" className="form-text">
+                            Must be at least 8 characters long.
+                        </div>
+
+                        <div className="invalid-feedback">
+                            Password must be at least 8 characters long.
                         </div>
                     </div>
-                    {/* Confirm Password */}
-                    <div className="col-md"> 
-                        <div className="mb-4">
-                            <label htmlFor="confirmPassword" className="form-label">
-                                Confirm Password <span style={{ color: "red" }}>*</span>
-                            </label>
+                </div>
+
+                {/* Confirm Password */}
+                <div className="col-md">
+                    <div className="mb-4">
+                        <label htmlFor="confirmPassword" className="form-label">
+                            Confirm Password <span style={{ color: "red" }}>*</span>
+                        </label>
+
+                        <div className="input-group">
                             <input
-                                type="password"
+                                type={showConfirmPassword ? "text" : "password"}
                                 className="form-control form-control-lg"
                                 id="confirmPassword"
                                 placeholder="Confirm your password"
@@ -165,12 +192,23 @@ function Signup() {
                                 onChange={(event) => setConfirmPassword(event.target.value)}
                                 required
                             />
-                            <div className="invalid-feedback">
-                                Please enter the same password.
-                            </div>
+
+                            <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                style={{ borderColor: "#dee2e6" }}
+                                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                            >
+                                <i className={`bi ${showConfirmPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
+                            </button>
+                        </div>
+
+                        <div className="invalid-feedback">
+                            Please enter the same password.
                         </div>
                     </div>
                 </div>
+            </div>
 
                 <div className="row mb-5">
                     <div className="col-12 text-start">
