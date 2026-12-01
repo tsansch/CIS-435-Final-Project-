@@ -11,3 +11,7 @@ Commit #2
 Commit #3 
 - Added header, post list, and post components
 - Moved styles into css
+
+Commit #4
+- Added SearchBar to filter posts by title or content
+- Added Newest/Oldest sort dropdown

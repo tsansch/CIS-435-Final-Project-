@@ -1,12 +1,16 @@
 import PostItem from './PostItem.jsx'
 
-function PostList({ posts, loading }) {
+function PostList({ posts, totalCount, filterText, loading }) {
   if (loading) {
     return <p className="message">Loading posts...</p>
   }
 
-  if (posts.length === 0) {
+  if (totalCount === 0) {
     return <p className="message">No posts yet. Be the first to create one!</p>
+  }
+
+  if (posts.length === 0) {
+    return <p className="message">No posts match "{filterText}".</p>
   }
 
   return (
