@@ -11,6 +11,9 @@ function Login({ onLogin }) {
     const [submitting, setSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
 
+    // Store the visibility state of the password fields
+    const [showPassword, setShowPassword] = useState(false);
+    
     // Handle form submission
     async function handleSubmit(event) {
         event.preventDefault();
@@ -81,15 +84,28 @@ function Login({ onLogin }) {
                     <label htmlFor="password" className="form-label">
                         Password
                     </label>
-                    <input
-                        type="password"
-                        className="form-control form-control-lg"
-                        id="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        required
-                    />
+
+                    <div className="input-group">
+                        <input
+                            type={showPassword ? "text" : "password"}
+                            className="form-control form-control-lg"
+                            id="password"
+                            placeholder="Enter your password"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            required
+                        />
+
+                        <button
+                            type="button"
+                            className="btn btn-outline-secondary"
+                            style={{ borderColor: "#dee2e6" }}
+                            onClick={() => setShowPassword(!showPassword)}
+                        >
+                            <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
+                        </button>
+                    </div>
+
                     <div className="invalid-feedback">
                         Please enter your password.
                     </div>
