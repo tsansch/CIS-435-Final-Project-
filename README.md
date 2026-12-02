@@ -15,3 +15,7 @@ Commit #3
 Commit #4
 - Added SearchBar to filter posts by title or content
 - Added Newest/Oldest sort dropdown
+
+Commit #5 
+- Add ability to delete your own posts
+- Confirm deletion 
