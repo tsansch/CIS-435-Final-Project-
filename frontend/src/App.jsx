@@ -64,6 +64,19 @@ function App() {
     await supabase.auth.signOut()
   }
 
+  async function handleDelete(id) {
+    if (!window.confirm('Delete this post?')) return
+
+    const { error } = await supabase.from('posts').delete().eq('id', id)
+
+    if (error) {
+      console.error('Error deleting post:', error.message)
+      return
+    }
+
+    setPosts((prev) => prev.filter((post) => post.id !== id))
+  }
+
   const search = filterText.trim().toLowerCase()
   const filteredPosts = posts.filter(
     (post) =>
@@ -111,6 +124,8 @@ function App() {
             totalCount={posts.length}
             filterText={filterText}
             loading={loading}
+            user={user}
+            onDelete={handleDelete}
           />
         </section>
       </main>

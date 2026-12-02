@@ -1,6 +1,6 @@
 import PostItem from './PostItem.jsx'
 
-function PostList({ posts, totalCount, filterText, loading }) {
+function PostList({ posts, totalCount, filterText, loading, user, onDelete }) {
   if (loading) {
     return <p className="message">Loading posts...</p>
   }
@@ -16,7 +16,7 @@ function PostList({ posts, totalCount, filterText, loading }) {
   return (
     <ul className="post-list">
       {posts.map((post) => (
-        <PostItem key={post.id} post={post} />
+        <PostItem key={post.id} post={post} user={user} onDelete={onDelete} />
       ))}
     </ul>
   )
