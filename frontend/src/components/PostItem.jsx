@@ -1,8 +1,13 @@
 import { useState } from 'react'
 import EditPostForm from './EditPostForm.jsx'
+import CommentSection from './CommentSection.jsx'
 
 function PostItem({ post, user, onDelete, onEdit }) {
   const [isEditing, setIsEditing] = useState(false)
+  const [showComments, setShowComments] = useState(false)
+  const [commentCount, setCommentCount] = useState(
+    post.comments && post.comments[0] ? post.comments[0].count : 0,
+  )
 
   const author = post.profiles ? post.profiles.username : 'Unknown user'
   const date = new Date(post.created_at).toLocaleDateString()
@@ -27,17 +32,25 @@ function PostItem({ post, user, onDelete, onEdit }) {
       <p className="post-body">{post.content}</p>
       <div className="post-footer">
         <p className="muted post-meta">Posted by {author} on {date}</p>
-        {isOwner && (
-          <div className="form-buttons">
-            <button type="button" className="btn-small" onClick={() => setIsEditing(true)}>
-              Edit
-            </button>
-            <button type="button" className="btn-small btn-delete" onClick={() => onDelete(post.id)}>
-              Delete
-            </button>
-          </div>
-        )}
+        <div className="form-buttons">
+          <button type="button" className="btn-small" onClick={() => setShowComments(!showComments)}>
+            {showComments ? 'Hide comments' : `Comments (${commentCount})`}
+          </button>
+          {isOwner && (
+            <>
+              <button type="button" className="btn-small" onClick={() => setIsEditing(true)}>
+                Edit
+              </button>
+              <button type="button" className="btn-small btn-delete" onClick={() => onDelete(post.id)}>
+                Delete
+              </button>
+            </>
+          )}
+        </div>
       </div>
+      {showComments && (
+        <CommentSection postId={post.id} user={user} onCountChange={setCommentCount} />
+      )}
     </li>
   )
 }

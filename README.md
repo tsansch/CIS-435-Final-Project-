@@ -22,3 +22,7 @@ Commit #5
 
 Commit #6
 - Add edit button, opens a form to change the title and content
+
+Commit #7
+- Added comments for posts
+
