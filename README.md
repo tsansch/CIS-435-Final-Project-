@@ -19,3 +19,6 @@ Commit #4
 Commit #5 
 - Add ability to delete your own posts
 - Confirm deletion 
+
+Commit #6
+- Add edit button, opens a form to change the title and content
