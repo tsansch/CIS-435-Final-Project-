@@ -1,7 +1,25 @@
-function PostItem({ post, user, onDelete }) {
+import { useState } from 'react'
+import EditPostForm from './EditPostForm.jsx'
+
+function PostItem({ post, user, onDelete, onEdit }) {
+  const [isEditing, setIsEditing] = useState(false)
+
   const author = post.profiles ? post.profiles.username : 'Unknown user'
   const date = new Date(post.created_at).toLocaleDateString()
   const isOwner = user && user.id === post.user_id
+
+  async function handleSave(changes) {
+    await onEdit(post.id, changes)
+    setIsEditing(false)
+  }
+
+  if (isEditing) {
+    return (
+      <li className="post-card">
+        <EditPostForm post={post} onSave={handleSave} onCancel={() => setIsEditing(false)} />
+      </li>
+    )
+  }
 
   return (
     <li className="post-card">
@@ -10,9 +28,14 @@ function PostItem({ post, user, onDelete }) {
       <div className="post-footer">
         <p className="muted post-meta">Posted by {author} on {date}</p>
         {isOwner && (
-          <button type="button" className="btn-delete" onClick={() => onDelete(post.id)}>
-            Delete
-          </button>
+          <div className="form-buttons">
+            <button type="button" className="btn-small" onClick={() => setIsEditing(true)}>
+              Edit
+            </button>
+            <button type="button" className="btn-small btn-delete" onClick={() => onDelete(post.id)}>
+              Delete
+            </button>
+          </div>
         )}
       </div>
     </li>

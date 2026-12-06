@@ -77,6 +77,17 @@ function App() {
     setPosts((prev) => prev.filter((post) => post.id !== id))
   }
 
+  async function handleEdit(id, changes) {
+    const { error } = await supabase.from('posts').update(changes).eq('id', id)
+
+    if (error) {
+      console.error('Error editing post:', error.message)
+      return
+    }
+
+    setPosts((prev) => prev.map((post) => (post.id === id ? { ...post, ...changes } : post)))
+  }
+
   const search = filterText.trim().toLowerCase()
   const filteredPosts = posts.filter(
     (post) =>
@@ -126,6 +137,7 @@ function App() {
             loading={loading}
             user={user}
             onDelete={handleDelete}
+            onEdit={handleEdit}
           />
         </section>
       </main>
