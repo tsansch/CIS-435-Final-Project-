@@ -311,6 +311,59 @@ body {
 }
 
 
+.post-with-votes {
+  display: flex;
+  gap: var(--spacing);
+}
+
+
+.post-content {
+  flex: 1;
+  min-width: 0;
+}
+
+
+.votes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 36px;
+}
+
+
+.vote-btn {
+  padding: 2px 6px;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+
+.vote-btn:hover {
+  color: var(--navy);
+}
+
+
+.vote-up-active {
+  color: var(--navy);
+}
+
+
+.vote-down-active,
+.vote-down-active:hover {
+  color: var(--danger);
+}
+
+
+.vote-score {
+  font-weight: bold;
+}
+
+
 .comments {
   margin-top: var(--spacing);
   padding-top: var(--spacing);

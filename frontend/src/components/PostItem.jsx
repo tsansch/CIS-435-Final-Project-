@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import EditPostForm from './EditPostForm.jsx'
 import CommentSection from './CommentSection.jsx'
+import VoteButtons from './VoteButtons.jsx'
 
 function PostItem({ post, user, onDelete, onEdit }) {
   const [isEditing, setIsEditing] = useState(false)
@@ -27,30 +28,33 @@ function PostItem({ post, user, onDelete, onEdit }) {
   }
 
   return (
-    <li className="post-card">
-      <h3>{post.title}</h3>
-      <p className="post-body">{post.content}</p>
-      <div className="post-footer">
-        <p className="muted post-meta">Posted by {author} on {date}</p>
-        <div className="form-buttons">
-          <button type="button" className="btn-small" onClick={() => setShowComments(!showComments)}>
-            {showComments ? 'Hide comments' : `Comments (${commentCount})`}
-          </button>
-          {isOwner && (
-            <>
-              <button type="button" className="btn-small" onClick={() => setIsEditing(true)}>
-                Edit
-              </button>
-              <button type="button" className="btn-small btn-delete" onClick={() => onDelete(post.id)}>
-                Delete
-              </button>
-            </>
-          )}
+    <li className="post-card post-with-votes">
+      <VoteButtons key={user ? user.id : 'guest'} postId={post.id} votes={post.votes} user={user} />
+      <div className="post-content">
+        <h3>{post.title}</h3>
+        <p className="post-body">{post.content}</p>
+        <div className="post-footer">
+          <p className="muted post-meta">Posted by {author} on {date}</p>
+          <div className="form-buttons">
+            <button type="button" className="btn-small" onClick={() => setShowComments(!showComments)}>
+              {showComments ? 'Hide comments' : `Comments (${commentCount})`}
+            </button>
+            {isOwner && (
+              <>
+                <button type="button" className="btn-small" onClick={() => setIsEditing(true)}>
+                  Edit
+                </button>
+                <button type="button" className="btn-small btn-delete" onClick={() => onDelete(post.id)}>
+                  Delete
+                </button>
+              </>
+            )}
+          </div>
         </div>
+        {showComments && (
+          <CommentSection postId={post.id} user={user} onCountChange={setCommentCount} />
+        )}
       </div>
-      {showComments && (
-        <CommentSection postId={post.id} user={user} onCountChange={setCommentCount} />
-      )}
     </li>
   )
 }

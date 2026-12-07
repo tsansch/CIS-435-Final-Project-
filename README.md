@@ -26,3 +26,6 @@ Commit #6
 Commit #7
 - Added comments for posts
 
+Commit #8 
+- Added voting system, upvotes and downvotes for posts.
+
