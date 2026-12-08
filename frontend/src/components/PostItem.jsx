@@ -52,7 +52,12 @@ function PostItem({ post, user, onDelete, onEdit }) {
           </div>
         </div>
         {showComments && (
-          <CommentSection postId={post.id} user={user} onCountChange={setCommentCount} />
+          <CommentSection
+            postId={post.id}
+            postOwnerId={post.user_id}
+            user={user}
+            onCountChange={setCommentCount}
+          />
         )}
       </div>
     </li>

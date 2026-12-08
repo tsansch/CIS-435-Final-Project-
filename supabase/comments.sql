@@ -38,8 +38,16 @@ create policy "Users can create their own comments"
   with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can delete their own comments" on public.comments;
-create policy "Users can delete their own comments"
+drop policy if exists "Commenters and post owners can delete comments" on public.comments;
+create policy "Commenters and post owners can delete comments"
   on public.comments for delete to authenticated
-  using ((select auth.uid()) = user_id);
+  using (
+    (select auth.uid()) = user_id
+    or exists (
+      select 1 from public.posts
+      where posts.id = comments.post_id
+        and posts.user_id = (select auth.uid())
+    )
+  );
 
 notify pgrst, 'reload schema';

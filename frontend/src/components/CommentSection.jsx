@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient.js'
 
-function CommentSection({ postId, user, onCountChange }) {
+function CommentSection({ postId, postOwnerId, user, onCountChange }) {
   const [comments, setComments] = useState([])
   const [loading, setLoading] = useState(true)
   const [text, setText] = useState('')
@@ -94,7 +94,7 @@ function CommentSection({ postId, user, onCountChange }) {
                   {comment.profiles ? comment.profiles.username : 'Unknown user'} on{' '}
                   {new Date(comment.created_at).toLocaleDateString()}
                 </p>
-                {user && user.id === comment.user_id && (
+                {user && (user.id === comment.user_id || user.id === postOwnerId) && (
                   <button
                     type="button"
                     className="btn-small btn-delete"
