@@ -43,6 +43,7 @@ function App() {
   function navigate(path) {
     window.history.pushState({}, '', path)
     setCurrentPath(path)
+    window.scrollTo(0, 0)
   }
 
   async function fetchPosts() {
@@ -104,6 +105,43 @@ function App() {
     return <Login onLogin={() => navigate('/')} />
   }
 
+  if (currentPath.startsWith('/user/')) {
+    const profileName = decodeURIComponent(currentPath.slice('/user/'.length))
+    const userPosts = posts.filter(
+      (post) => post.profiles && post.profiles.username === profileName,
+    )
+
+    return (
+      <div className="home">
+        <Header user={user} onNavigate={navigate} onLogout={handleLogout} />
+
+        <main className="home-main">
+          <section>
+            <button type="button" className="btn-small back-link" onClick={() => navigate('/')}>
+              ← All posts
+            </button>
+            <div className="list-header">
+              <h2 className="section-title">
+                Posts by {profileName} ({userPosts.length})
+              </h2>
+            </div>
+            <PostList
+              posts={userPosts}
+              totalCount={userPosts.length}
+              filterText=""
+              loading={loading}
+              user={user}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+              onNavigate={navigate}
+              emptyMessage={`${profileName} hasn't posted anything yet.`}
+            />
+          </section>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="home">
       <Header user={user} onNavigate={navigate} onLogout={handleLogout} />
@@ -138,6 +176,7 @@ function App() {
             user={user}
             onDelete={handleDelete}
             onEdit={handleEdit}
+            onNavigate={navigate}
           />
         </section>
       </main>

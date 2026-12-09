@@ -29,3 +29,8 @@ Commit #7
 Commit #8 
 - Added voting system, upvotes and downvotes for posts.
 
+Commit #9
+- Comment management
+
+Commit #10
+- Added Account views, see account overviews on their own page

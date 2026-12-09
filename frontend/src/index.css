@@ -311,6 +311,34 @@ body {
 }
 
 
+.user-link {
+  font-weight: bold;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+
+.user-link:hover {
+  text-decoration: underline;
+}
+
+
+.header-user-link,
+.logo-link {
+  color: inherit;
+}
+
+
+.logo-link {
+  text-decoration: none;
+}
+
+
+.back-link {
+  margin-bottom: var(--spacing);
+}
+
+
 .post-with-votes {
   display: flex;
   gap: var(--spacing);

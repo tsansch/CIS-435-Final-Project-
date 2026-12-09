@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient.js'
+import UserLink from './UserLink.jsx'
 
-function CommentSection({ postId, postOwnerId, user, onCountChange }) {
+function CommentSection({ postId, postOwnerId, user, onCountChange, onNavigate }) {
   const [comments, setComments] = useState([])
   const [loading, setLoading] = useState(true)
   const [text, setText] = useState('')
@@ -91,7 +92,11 @@ function CommentSection({ postId, postOwnerId, user, onCountChange }) {
               <p className="comment-body">{comment.content}</p>
               <div className="post-footer">
                 <p className="muted post-meta">
-                  {comment.profiles ? comment.profiles.username : 'Unknown user'} on{' '}
+                  <UserLink
+                    username={comment.profiles ? comment.profiles.username : null}
+                    onNavigate={onNavigate}
+                  />{' '}
+                  on{' '}
                   {new Date(comment.created_at).toLocaleDateString()}
                 </p>
                 {user && (user.id === comment.user_id || user.id === postOwnerId) && (
