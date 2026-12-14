@@ -1,5 +1,5 @@
 create table if not exists public.votes (
-  post_id uuid not null references public.posts (id) on delete cascade,
+  post_id bigint not null references public.posts (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
   value smallint not null check (value in (-1, 1)),
   created_at timestamptz not null default now(),
