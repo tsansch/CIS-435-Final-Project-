@@ -34,3 +34,24 @@ Commit #9
 
 Commit #10
 - Added Account views, see account overviews on their own page
+
+Commit #11
+- Improved Signup Validation
+
+Commit #12
+- Added show/hide password buttons
+- Added independent visibility controls
+- Improved password input styling
+
+Commit #13
+- Improved Page Navigation
+- Added navigation between login and signup
+- Improved URL-based navigation
+
+Commit #14
+- Added Bootstrap form layouts
+- Improved buttons, inputs, and cards
+
+Commit #15
+- Integrated Shared Header
+- Added navigation links
