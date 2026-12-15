@@ -49,7 +49,7 @@ function App() {
   async function fetchPosts() {
     const { data, error } = await supabase
       .from('posts')
-      .select('id, title, content, created_at, user_id, profiles(username), comments(count), votes(user_id, value)')
+      .select('id, title, content, created_at, user_id, profiles!posts_user_id_fkey(username), comments(count), votes(user_id, value)')
       .order('created_at', { ascending: false })
 
     if (error) {
